@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Tracker - Keuangan Harian</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #0f766e;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header p {
+    margin-top: 8px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.card, .panel {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000d;
+}
+
+.card h3 {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.card p {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.income { color: #16a34a; }
+.expense { color: #dc2626; }
+.balance { color: #0f766e; }
+
+.content {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+h2 {
+    margin-bottom: 15px;
+    font-size: 20px;
+}
+
+label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+button {
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.submit {
+    width: 100%;
+    background: #0f766e;
+    color: white;
+    margin-top: 18px;
+}
+
+.submit:hover {
+    background: #115e59;
+}
+
+.transaction {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 13px 0;
+}
+
+.transaction small {
+    display: block;
+    color: #64748b;
+    margin-top: 5px;
+}
+
+.delete {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 8px;
+}
+
+.tools {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.tools button {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media(max-width:700px) {
+    .summary, .content {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Budget Tracker</h1>
+    <p>Aplikasi Pencatat Keuangan Harian</p>
+</header>
+
+<div class="container">
+
+    <div class="summary">
+        <div class="card">
+            <h3>Total Pemasukan</h3>
+            <p class="income" id="totalIncome">Rp0</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Pengeluaran</h3>
+            <p class="expense" id="totalExpense">Rp0</p>
+        </div>
+
+        <div class="card">
+            <h3>Sisa Saldo</h3>
+            <p class="balance" id="totalBalance">Rp0</p>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <div class="panel">
+            <h2>Tambah Transaksi</h2>
+
+            <form id="transactionForm">
+
+                <label>Jenis Transaksi</label>
+                <select id="type" required>
+                    <option value="income">Pemasukan</option>
+                    <option value="expense">Pengeluaran</option>
+                </select>
+
+                <label>Keterangan</label>
+                <input type="text" id="description"
+                       placeholder="Contoh: Uang makan" required>
+
+                <label>Kategori</label>
+                <select id="category">
+                    <option>Makanan</option>
+                    <option>Transportasi</option>
+                    <option>Belanja</option>
+                    <option>Gaji</option>
+                    <option>Pendidikan</option>
+                    <option>Tagihan</option>
+                    <option>Lainnya</option>
+                </select>
+
+                <label>Nominal (Rp)</label>
+                <input type="number" id="amount"
+                       min="1" step="1"
+                       placeholder="Masukkan nominal" required>
+
+                <label>Tanggal</label>
+                <input type="date" id="date" required>
+
+                <button class="submit" type="submit">
+                    Simpan Transaksi
+                </button>
+
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>Riwayat Transaksi</h2>
+
+            <div class="tools">
+                <button type="button" onclick="exportCSV()">
+                    Ekspor CSV
+                </button>
+                <button type="button" onclick="clearAll()">
+                    Hapus Semua
+                </button>
+            </div>
+
+            <div id="transactionList">
+                <div class="empty">Belum ada transaksi.</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    Budget Tracker - Catat keuanganmu dengan lebih mudah.
+</footer>
+
+<script>
+const STORAGE_KEY = "budget_tracker_data";
+
+let transactions = [];
+
+try {
+    transactions = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+
+    if (!Array.isArray(transactions)) {
+        transactions = [];
+    }
+} catch (error) {
+    transactions = [];
+}
+
+const rupiah = angka =>
+    new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+    }).format(angka);
+
+document.getElementById("date").value =
+    new Date().toLocaleDateString("sv-SE");
+
+function saveData() {
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(transactions)
+    );
+
+    renderData();
+}
+
+function renderData() {
+    const income = transactions
+        .filter(item => item.type === "income")
+        .reduce((total, item) => total + item.amount, 0);
+
+    const expense = transactions
+        .filter(item => item.type === "expense")
+        .reduce((total, item) => total + item.amount, 0);
+
+    document.getElementById("totalIncome").textContent =
+        rupiah(income);
+
+    document.getElementById("totalExpense").textContent =
+        rupiah(expense);
+
+    document.getElementById("totalBalance").textContent =
+        rupiah(income - expense);
+
+    const list = document.getElementById("transactionList");
+    list.innerHTML = "";
+
+    if (transactions.length === 0) {
+        list.innerHTML =
+            '<div class="empty">Belum ada transaksi.</div>';
+        return;
+    }
+
+    const sorted = [...transactions].sort(
+        (a, b) => b.created - a.created
+    );
+
+    sorted.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "transaction";
+
+        const details = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = item.description;
+
+        const info = document.createElement("small");
+        info.textContent =
+            item.category + " • " + item.date;
+
+        details.append(title, info);
+
+        const right = document.createElement("div");
+
+        const amount = document.createElement("strong");
+        amount.textContent =
+            (item.type === "income" ? "+ " : "- ") +
+            rupiah(item.amount);
+
+        amount.style.color =
+            item.type === "income" ? "#16a34a" : "#dc2626";
+
+        const del = document.createElement("button");
+        del.className = "delete";
+        del.textContent = "Hapus";
+
+        del.onclick = () => {
+            if (confirm("Hapus transaksi ini?")) {
+                transactions = transactions.filter(
+                    t => t.id !== item.id
+                );
+                saveData();
+            }
+        };
+
+        right.append(amount, document.createElement("br"), del);
+        row.append(details, right);
+        list.appendChild(row);
+    });
+}
+
+document.getElementById("transactionForm")
+    .addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const description =
+            document.getElementById("description").value.trim();
+
+        const amount =
+            Number(document.getElementById("amount").value);
+
+        if (!description ||
+            !Number.isSafeInteger(amount) ||
+            amount <= 0) {
+            alert("Masukkan keterangan dan nominal yang valid.");
+            return;
+        }
+
+        const transaction = {
+            id: Date.now().toString() +
+                Math.random().toString(16).slice(2),
+            type: document.getElementById("type").value,
+            description: description,
+            category: document.getElementById("category").value,
+            amount: amount,
+            date: document.getElementById("date").value,
+            created: Date.now()
+        };
+
+        transactions.push(transaction);
+        saveData();
+
+        this.reset();
+
+        document.getElementById("date").value =
+            new Date().toLocaleDateString("sv-SE");
+    });
+
+function clearAll() {
+    if (transactions.length === 0) return;
+
+    if (confirm("Yakin ingin menghapus semua transaksi?")) {
+        transactions = [];
+        saveData();
+    }
+}
+
+function exportCSV() {
+    if (transactions.length === 0) {
+        alert("Belum ada transaksi untuk diekspor.");
+        return;
+    }
+
+    const rows = [
+        ["Tanggal", "Jenis", "Keterangan", "Kategori", "Nominal"],
+        ...transactions.map(item => [
+            item.date,
+            item.type === "income" ? "Pemasukan" : "Pengeluaran",
+            item.description,
+            item.category,
+            item.amount
+        ])
+    ];
+
+    const csv = "\uFEFF" + rows.map(row =>
+        row.map(value =>
+            '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "laporan-keuangan.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+renderData();
+</script>
+
+</body>
+</html>
